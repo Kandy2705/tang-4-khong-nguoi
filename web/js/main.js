@@ -31,7 +31,9 @@
   /* chất lượng */
   G.setQuality = v => { if (!R) return; qLv = v === 'nhe' ? 0 : v === 'vua' ? 1 : 2; scaleQ = v === 'nhe' ? .6 : v === 'vua' ? .8 : 1; size(); };
   const size = () => { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, G.quality === 'dep' ? 1.6 : 1.15), cap = Math.min(1, 2300 / (w * d)); const W = Math.max(320, Math.round(w * d * cap * scaleQ)), H = Math.max(200, Math.round(h * d * cap * scaleQ)); R.setSize(W, H, false); post.size(W, H, qLv > 0 ? 4 : 0); const q = qLv > 1 ? .5 : .33; mir.size(Math.round(W * q), Math.round(H * q)); cam.aspect = w / h; cam.fov = w / h > 1.5 ? 64 : 74; cam.updateProjectionMatrix(); FX.dust.material.uniforms.uPx.value = H / 720; };
-  let acc = 0, cnt = 0; const auto = dt => { if (G.quality !== 'tu' || document.hidden) return; acc += dt; if (++cnt < 70) return; const a = acc / cnt; acc = cnt = 0; if (a > .027 && scaleQ > .46) { scaleQ = Math.max(.45, scaleQ * .84); if (scaleQ < .75) qLv = 1; if (scaleQ < .56) qLv = 0; size(); } };
+  /* tự chỉnh theo máy: bỏ qua lúc trang chạy ẩn và các khung khựng do nạp cảnh; máy khỏe lại thì nâng hình lên */
+  let acc = 0, cnt = 0, wait = 0, ups = 0; const level = k => { scaleQ = clamp(k, .45, 1); qLv = scaleQ < .56 ? 0 : scaleQ < .75 ? 1 : 2; size(); };
+  const auto = dt => { if (G.quality !== 'tu') return; if (document.hidden || !document.hasFocus() || dt > .12) { acc = cnt = 0; return; } acc += dt; wait -= dt; if (++cnt < 90) return; const a = acc / cnt; acc = cnt = 0; if (a > .029 && scaleQ > .46) { level(scaleQ * .84); wait = 15; } else if (a < .019 && scaleQ < 1 && wait <= 0 && ups < 6) { level(scaleQ / .84); wait = 8; ups++; } }; G.auto = auto;
 
   /* vào khu vực */
   function enter(id, x, z, yaw, pitch = 0) {
