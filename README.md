@@ -4,7 +4,13 @@ Game kể chuyện 3D góc nhìn thứ nhất. An quay lại ký túc xá B4 tro
 
 Repo này hiện chứa **bản web** của game, nằm trong thư mục `web/`. Bản này viết bằng JavaScript và Three.js, không phải project Unity.
 
-## Chạy game
+## Chơi ngay
+
+https://kandy2705.github.io/tang-4-khong-nguoi/
+
+Chơi trên PC, cần chuột và bàn phím. Mỗi lần đẩy code lên nhánh `main`, GitHub Pages tự cập nhật trang này. `index.html` ở thư mục gốc chỉ để chuyển hướng vào `web/`.
+
+## Chạy trên máy
 
 Tải repo về rồi mở `web/index.html` bằng trình duyệt trên PC. Không cần cài gì thêm, nhưng phải có mạng vì Three.js và phông chữ được tải từ ngoài.
 
