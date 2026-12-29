@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Tầng 4 Không Người</title>
+<link rel="icon" href="logo/icon.svg" type="image/svg+xml">
+<link rel="icon" href="logo/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="logo/icon-180.png">
 <meta name="claude:search" content="Game kể chuyện 3D góc nhìn thứ nhất Tầng 4 Không Người, chơi bằng chuột và bàn phím trên PC. Người chơi đi trong ký túc xá B4 bỏ hoang đêm mưa, đọc giấy tờ, nghe cassette, giải sáu câu đố và bấm Q để căn phòng hiện lại như trong ký ức, lúc đúng lúc sai. Cassette có giọng nói, đêm trôi dần tới sáng, ba cái kết, tự lưu, menu chọn 8 cảnh. Walking simulator, narrative mystery, puzzle adventure, Vietnamese dormitory.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,27 +32,30 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
 #tai{display:grid;place-content:center;gap:18px;background:var(--dem);z-index:50;text-align:center;transition:opacity .9s}
 #tai.xong{opacity:0;pointer-events:none}
 #tai b{font:800 clamp(40px,6vw,76px)/1 var(--sign)}
+#tai img{display:block;width:min(340px,60vw);height:auto;margin:0 auto 10px}
 #tai i{display:block;height:4px;width:min(320px,70vw);margin:auto;background:#24343a}
 #tai i u{display:block;height:100%;width:0;background:var(--voi)}
 #tai p{margin:0;color:var(--voi2)}
 </style>
-<div id="tai" class="lop"><b>Tầng 4 Không Người</b><i><u id="thanh"></u></i><p id="taichu">Đang tải thư viện 3D</p></div>
+<div id="tai" class="lop"><b><img src="logo/logo.svg" width="1016" height="703" alt="Tầng 4 Không Người"></b><i><u id="thanh"></u></i><p id="taichu">Đang tải thư viện 3D</p></div>
 
 <style>
 #menu{display:grid;grid-template-rows:1fr auto;padding:clamp(24px,5vh,64px) clamp(24px,5vw,88px);background:linear-gradient(90deg,rgba(8,14,16,.86) 0,rgba(8,14,16,.5) 34%,rgba(8,14,16,0) 62%);z-index:10;overflow:auto}
 #menu h1{font:800 clamp(48px,min(8.4vw,17vh),148px)/.92 var(--sign);margin:0;color:var(--menv);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#menu h1 img{display:block;width:clamp(200px,min(36vw,52vh,80vh - 240px),640px);height:auto;transform:translateX(-.8%)}
 #menu .loi{max-width:25em;margin:18px 0 0;font-size:18px;color:var(--voi)}
 #menu .cot{align-self:center}
 #menu nav{display:grid;justify-items:start;gap:4px;margin:clamp(20px,4.5vh,48px) 0 0 -18px}
 #menu nav button,.nut{font:600 clamp(22px,2vw,30px)/1.15 var(--sign);padding:10px 18px;border-radius:3px;color:var(--menv)}
 #menu nav button:hover,#menu nav button:focus-visible,.nut:hover{background:var(--men);box-shadow:inset 0 0 0 3px var(--men),inset 0 0 0 5px var(--menv)}
+@media (max-height:700px){#menu nav{margin-top:14px;gap:2px}#menu nav button{padding-block:7px}#menu .loi{margin-top:10px}}
 #menu .duoi{display:flex;flex-wrap:wrap;gap:10px 26px;color:var(--voi2);font-size:15px}
 #menu .duoi span{display:inline-flex;gap:8px;align-items:center}
 #nhac{color:var(--voi)}
 </style>
 <section id="menu" class="lop" hidden>
  <div class="cot">
-  <h1>Tầng 4<br>Không Người</h1>
+  <h1><img src="logo/logo.svg" width="1016" height="703" alt="Tầng 4 Không Người"></h1>
   <p class="loi">Đêm cuối trước khi ký túc xá B4 bị tháo dỡ. An quay lại để mở phòng 402.</p>
   <nav>
    <button id="m-tiep" hidden>Chơi tiếp</button>
