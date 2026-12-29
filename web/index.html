@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tầng 4 Không Người</title>
-<meta name="claude:search" content="Game kể chuyện 3D góc nhìn thứ nhất Tầng 4 Không Người, chơi bằng chuột và bàn phím trên PC. Người chơi đi trong ký túc xá B4 bỏ hoang đêm mưa, đọc giấy tờ, nghe cassette, giải sáu câu đố và bấm Q để căn phòng hiện lại như ngày xưa. Có hai cái kết, tự lưu, menu chọn 8 cảnh. Walking simulator, narrative mystery, puzzle adventure, Vietnamese dormitory.">
+<meta name="claude:search" content="Game kể chuyện 3D góc nhìn thứ nhất Tầng 4 Không Người, chơi bằng chuột và bàn phím trên PC. Người chơi đi trong ký túc xá B4 bỏ hoang đêm mưa, đọc giấy tờ, nghe cassette, giải sáu câu đố và bấm Q để căn phòng hiện lại như trong ký ức, lúc đúng lúc sai. Cassette có giọng nói, đêm trôi dần tới sáng, ba cái kết, tự lưu, menu chọn 8 cảnh. Walking simulator, narrative mystery, puzzle adventure, Vietnamese dormitory.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cousine&family=Mali:wght@400;500;700&family=Patrick+Hand&family=Phudu:wght@600;800&family=Sriracha&display=swap">
@@ -55,6 +55,7 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
    <button id="m-tiep" hidden>Chơi tiếp</button>
    <button id="m-choi">Chơi từ đầu</button>
    <button id="m-canh">Chọn cảnh</button>
+   <button id="m-ket">Các kết (0/3)</button>
    <button id="m-cai">Cài đặt và phím</button>
   </nav>
  </div>
@@ -102,6 +103,7 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
    <dt><kbd>Esc</kbd></dt><dd>Tạm dừng</dd>
   </dl>
  </div>
+ <p style="margin:34px 0 0;color:var(--voi2);max-width:60em">Giọng trong cassette do máy tạo bằng Piper, từ bộ giọng VAIS1000 (giấy phép CC BY 4.0), đã biến đổi thành bốn người khác nhau.</p>
 </section>
 <section id="nghi" class="lop" hidden><h2>Tạm dừng</h2><button class="nut" id="n-tiep">Chơi tiếp</button><button class="nut" id="n-canh">Chọn cảnh</button><button class="nut" id="n-cai">Cài đặt và phím</button><button class="nut" id="n-menu">Về màn hình đầu</button></section>
 
@@ -112,6 +114,8 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
 #tam{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgba(246,244,234,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 #muc{position:absolute;left:clamp(18px,2.6vw,44px);top:clamp(18px,3.4vh,40px);max-width:24em}
 #muc small{display:block;font:600 15px/1.2 var(--ui);color:var(--voi2)}
+#muc small span{color:var(--menv);background:rgba(10,16,18,.6);padding:2px 8px;margin-right:9px;border-radius:3px;font-variant-numeric:tabular-nums}
+#mucphu{display:block;font:500 15px/1.4 var(--ui);color:var(--voi);margin-top:4px;text-shadow:0 1px 6px #000}
 #muc b{display:block;font:600 24px/1.2 var(--sign);color:var(--menv);text-shadow:0 1px 8px #000}
 #bien{position:absolute;right:clamp(18px,2.6vw,44px);top:clamp(18px,3.4vh,40px);display:flex;align-items:center;gap:14px;opacity:0;transition:opacity .6s}
 #bien.hien{opacity:1}
@@ -137,7 +141,7 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
 </style>
 <div id="hud" class="lop" hidden>
  <div id="chams"></div><div id="tam"></div>
- <div id="muc"><small>Mục tiêu</small><b id="muctieu"></b></div>
+ <div id="muc"><small><span id="gio"></span>Mục tiêu</small><b id="muctieu"></b><i id="mucphu"></i></div>
  <div id="bien"><span id="bienten"></span><b id="bienso"></b></div>
  <div id="moi" hidden><kbd>E</kbd><span id="moichu"></span></div>
  <div id="chuong"><b></b><small></small></div>
@@ -249,13 +253,24 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
 #ket h2{font:800 clamp(52px,7vw,120px)/.95 var(--sign);margin:0;color:var(--menv)}
 #ket p{margin:0;max-width:27em;font-size:20px;color:var(--voi)}
 #ket .nut{margin-left:-18px}
+#cacket{z-index:31;background:rgba(8,14,16,.95);overflow:auto;padding:clamp(22px,4.5vh,56px) clamp(22px,5vw,88px)}
+#cacket h2{font:800 clamp(34px,3.6vw,56px)/1 var(--sign);margin:0;color:var(--menv)}
+#ketluoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;max-width:1500px}
+#ketluoi img,#ketluoi .khoa div{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 3px #22343b}
+#ketluoi .khoa div{display:grid;place-items:center;background:#16232a;color:#4d626a}
+#ketluoi h3{font:600 26px/1.2 var(--sign);margin:14px 0 4px;color:var(--menv)}#ketluoi .khoa h3{color:var(--voi2)}
+#ketluoi p{margin:0;color:var(--voi);max-width:34em}
+#goinut{display:grid;gap:8px;justify-items:center}
+.cuon.dung i{animation-play-state:paused}
+.lai{font:600 18px/1 var(--sign);padding:12px 18px;margin-top:6px;border-radius:3px;background:#3a4145;color:#f6f4ea}.lai:hover{background:var(--men)}
 #goi{z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;background:rgba(4,8,10,.72)}
-#goi b{font:800 clamp(36px,5vw,72px)/1 var(--sign);color:var(--menv);letter-spacing:.02em}
+#goi b{font:800 clamp(34px,4.4vw,64px)/1.05 var(--sign);color:var(--menv);letter-spacing:.02em}
 #goi p{margin:0;font-size:20px;max-width:30em}
 </style>
 <section id="do" class="lop" hidden><header><div><h2 id="doten"></h2><p id="dochu"></p></div><button class="nut" id="do-thoi">Để sau</button></header><div class="san" id="dosan"></div><footer><button class="nut" id="do-goi">Gợi ý</button><p id="dobao" aria-live="polite"></p></footer></section>
 <section id="goi" class="lop" hidden><b id="goiso"></b><p id="goichu"></p><div id="goinut"></div></section>
-<section id="ket" class="lop" hidden><h2 id="ketten"></h2><p id="ketchu"></p><p id="ketdem"></p><button class="nut" id="ket-menu">Về màn hình đầu</button></section>
+<section id="ket" class="lop" hidden><h2 id="ketten"></h2><p id="ketchu"></p><p id="ketdem"></p><button class="nut" id="ket-lai">Quay lại trước lúc chọn</button><button class="nut" id="ket-xem">Xem các kết</button><button class="nut" id="ket-menu">Về màn hình đầu</button></section>
+<section id="cacket" class="lop" hidden><div class="dau"><h2>Các kết</h2><button class="nut" id="cacket-ve">Quay lại</button></div><div id="ketluoi"></div></section>
 <div id="den" class="lop" style="background:#000;opacity:0;pointer-events:none;z-index:12;transition:opacity .45s"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
@@ -270,6 +285,7 @@ kbd{font:600 13px/1 var(--ui);display:inline-grid;place-items:center;min-width:2
 <script src="js/ui.js"></script>
 <script src="js/puzzles.js"></script>
 <script src="js/story.js"></script>
+<script src="js/night.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

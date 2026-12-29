@@ -49,7 +49,7 @@ uniform sampler2D uMapB;
 uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uWet,uRain,uReflOn;
 #endif
 ${GLSL_COMMON}
-float gMem,gBand,gPud=0.; vec3 gRip=vec3(0.);
+float gMem,gBand,gPud=0.,gDeep=0.; vec3 gRip=vec3(0.);
 float boxM(vec3 a,vec3 b){vec3 q=max(a-vWP,vWP-b);float d=max(q.x,max(q.y,q.z));return 1.-smoothstep(0.,.55,d);}
 vec2 ripple(vec2 p,float t){vec2 o=vec2(0.);
  for(int k=0;k<2;k++){vec2 q=p*(1.6+float(k)*.9)+float(k)*7.3;vec2 c=floor(q);vec2 f=fract(q)-.5;
@@ -109,7 +109,7 @@ function patch(shader) {
       #ifdef WET
       { float p=vn(vec3(vWP.xz*.42,2.))*.62+vn(vec3(vWP.xz*1.3,5.))*.3+vn(vec3(vWP.xz*5.,1.))*.08;
         gPud=smoothstep(.62-.24*uWet,.70-.24*uWet,p)*(1.-gMem)*step(.01,uWet);
-        diffuseColor.rgb*=mix(1.,.45,gPud);
+        gDeep=smoothstep(1.1,1.65,uWet)*(1.-gMem); diffuseColor.rgb*=mix(1.,.45,gPud); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030,.046,.044),gDeep*.72);
         if(uRain>.0) gRip=vec3(ripple(vWP.xz,uTime),0.)*uRain*(1.-gMem); }
       #endif`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -137,7 +137,7 @@ function patch(shader) {
         uv+=gRip.xy*.035*gPud+(vec2(vn(vWP*vec3(14.,1.,14.)),vn(vWP.zyx*vec3(13.,1.,13.)))-.5)*mix(.035,.006,gPud);
         float lod=mix(mix(4.2,3.4,gMem),.6,gPud);
         vec3 r=textureLod(uRefl,clamp(uv,.002,.998),lod).rgb;
-        float fr=.05+.95*pow(1.-c,4.);
+        float fr=.05+.17*gDeep+.95*pow(1.-c,mix(4.,2.6,gDeep));
         outgoingLight+=min(r,vec3(6.))*fr*mix(mix(.34,.42,gMem),1.05,gPud)*uReflOn; }
       #endif
       outgoingLight+=vec3(1.,.44,.11)*gBand*.6;

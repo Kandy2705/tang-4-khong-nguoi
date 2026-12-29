@@ -5,15 +5,15 @@ FX.uFlash = { value: 0 }; FX.uP = { value: 0 };
 FX.init = scene => {
   // trời
   const sky = FX.sky = new T.Mesh(new T.SphereGeometry(300, 32, 20), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, uniforms: { uTime: U.uTime, uF: FX.uFlash, uP: FX.uP },
+    side: T.BackSide, depthWrite: false, uniforms: { uTime: U.uTime, uF: FX.uFlash, uP: FX.uP, uD: FX.uDawn = { value: 0 } },
     vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform float uTime,uF,uP;
+    fragmentShader: `varying vec3 d;uniform float uTime,uF,uP,uD;
     float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
     float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
     float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
     void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec2 p=v.xz/(y+.18);
       float c=fb(p*1.4+uTime*.012),c2=fb(p*3.1-uTime*.02+c);
-      vec3 A=mix(vec3(.020,.032,.040),vec3(.085,.115,.125),c*c2*2.2);A+=vec3(.17,.105,.055)*exp(-y*6.5)*(.6+.6*c);A+=vec3(.55,.68,.80)*uF*(.25+1.6*c*c2);
+      vec3 A=mix(vec3(.020,.032,.040),vec3(.085,.115,.125),c*c2*2.2);A+=vec3(.17,.105,.055)*exp(-y*6.5)*(.6+.6*c);{vec3 dw=mix(vec3(.62,.40,.30),vec3(.13,.19,.27),smoothstep(0.,.32,y));A=mix(A,dw*(.55+.7*c),uD);}A+=vec3(.55,.68,.80)*uF*(.25+1.6*c*c2);
       float s=atan(v.z,v.x);vec3 B=mix(vec3(1.35,.62,.26),vec3(.62,.26,.30),smoothstep(0.,.22,y));B=mix(B,vec3(.16,.13,.30),smoothstep(.16,.6,y));
       float w=smoothstep(.42,.72,fb(vec2(s*2.2,y*9.)+uTime*.004));B+=vec3(.75,.32,.14)*w*exp(-y*3.2);
       gl_FragColor=vec4(mix(A,B,uP),1.);}` }));
@@ -43,10 +43,10 @@ FX.init = scene => {
 FX.lamps = L => { for (const s of FX.sprites) s.visible = false; let i = 0; for (const e of L.em) { if (e.spr === 0) { e.s = null; continue; } let s = FX.sprites[i++]; if (!s) { s = new T.Sprite(new T.SpriteMaterial({ map: G.glowTex, blending: T.AdditiveBlending, depthWrite: false, transparent: true })); s.renderOrder = 7; G.scene.add(s); FX.sprites.push(s); } s.visible = true; s.position.copy(e.p); s.scale.setScalar((e.spr || .9) * 1.7); e.s = s; } };
 FX.update = (dt, L) => {
   const mem = G.memP; // giọt nước
-  L.drops.forEach((d, i) => { FX.next[i] = (FX.next[i] ?? Math.random() * 1.5) - dt; if (FX.next[i] < 0 && mem < .3) { FX.next[i] = .7 + Math.random() * 1.6; const p = FX.pool.find(p => !p.live); if (p) { p.live = true; p.v = 0; p.end = d[3]; p.m.position.set(d[0], d[1], d[2]); p.m.visible = true; } } });
+  L.drops.forEach((d, i) => { FX.next[i] = (FX.next[i] ?? Math.random() * 1.5) - dt; if (FX.next[i] < 0 && mem < .3) { FX.next[i] = (.7 + Math.random() * 1.6) / (1 + (G.S.h | 0) * .3); const p = FX.pool.find(p => !p.live); if (p) { p.live = true; p.v = 0; p.end = d[3]; p.m.position.set(d[0], d[1], d[2]); p.m.visible = true; } } });
   for (const p of FX.pool) if (p.live) { p.v += 9.8 * dt; p.m.position.y -= p.v * dt; if (p.m.position.y < p.end + .01) { p.live = false; p.m.visible = false; const r = FX.rings.reduce((a, b) => a.t > b.t ? a : b); r.t = 0; r.m.position.set(p.m.position.x, p.end + .012, p.m.position.z); r.m.visible = true; const dd = G.camera.position.distanceTo(p.m.position); if (dd < 9) AU.drip(1 / (1 + dd * dd * .25), p.end > 0); } }
   for (const r of FX.rings) if (r.m.visible) { r.t += dt; r.m.scale.setScalar(.01 + r.t * .22); r.m.material.opacity = .45 * Math.max(0, 1 - r.t * 1.8); if (r.t > .6) r.m.visible = false; }
-  FX.steam.forEach((s, i) => { s.visible = !!L.steam && mem > .5; if (s.visible) { const t = (G.time * .28 + i / 4) % 1; s.position.set(L.steam[0] + Math.sin(t * 5 + i) * .03, L.steam[1] + t * .3, L.steam[2]); s.scale.setScalar(.05 + t * .16); s.material.opacity = Math.sin(t * PI) * .13 * mem; } });
+  FX.steam.forEach((s, i) => { const tr = mem < .5 && L.steamA && L.steamOn; s.visible = (!!L.steam && mem > .5) || !!tr; if (s.visible) { const t = (G.time * .28 + i / 4) % 1; const q = tr ? L.steamA : L.steam; s.position.set(q[0] + Math.sin(t * 5 + i) * .03, q[1] + t * .3, q[2]); s.scale.setScalar(.05 + t * .16); s.material.opacity = Math.sin(t * PI) * (tr ? .16 : .13 * mem); } });
 };
 
 /* ---------- Âm thanh tổng hợp ---------- */
@@ -59,7 +59,7 @@ AU.start = () => { if (AU.on) { AU.c.resume(); return; } try { const c = AU.c = 
   AU.pad = c.createGain(); AU.pad.gain.value = 0; const pf = c.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.value = 900; AU.pad.connect(pf).connect(g); [146.83, 220, 277.18, 369.99, 440].forEach((f, i) => { const o = c.createOscillator(), a = c.createGain(), l = c.createOscillator(), lg = c.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; a.gain.value = .05; l.frequency.value = .07 + i * .031; lg.gain.value = .035; l.connect(lg).connect(a.gain); o.connect(a).connect(AU.pad); o.start(); l.start(); });
 } catch (e) { AU.on = false; } };
 AU.set = (n, v, t = .4) => { if (AU.on) n.setTargetAtTime(v, AU.c.currentTime, t); };
-AU.tick = (out, hum) => { if (!AU.on) return; const m = G.memP; const am = Math.sqrt(FX.amt.value); AU.set(AU.rain.a.gain, (1 - m) * (out ? .34 : .13) * am); AU.set(AU.rain.l.frequency, out ? 2600 : 620); AU.set(AU.hiss.a.gain, (1 - m) * (out ? .05 : .006) * am); AU.set(AU.hum.gain, hum * (1 - m) * .035); AU.set(AU.pad.gain, m * .42, .9); AU.set(AU.g.gain, AU.vol, .1); };
+AU.tick = (out, hum) => { if (!AU.on) return; const m = G.memP; const am = Math.sqrt(FX.amt.value); AU.set(AU.rain.a.gain, (1 - m) * (out ? .34 : .13) * am); AU.set(AU.rain.l.frequency, out ? 2600 : 620); AU.set(AU.hiss.a.gain, (1 - m) * (out ? .05 : .006) * am); AU.set(AU.hum.gain, hum * (1 - m) * .035); AU.set(AU.pad.gain, m * .42, .9); AU.set(AU.g.gain, AU.vol * (AU.duck ?? 1), .12); };
 AU.blip = (f, t, v, type = 'sine', f2) => { if (!AU.on) return; const c = AU.c, o = c.createOscillator(), a = c.createGain(), n = c.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + t); a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(AU.g); o.start(); o.stop(n + t + .02); };
 AU.puff = (f, t, v, q = 1) => { if (!AU.on) return; const c = AU.c, s = c.createBufferSource(), l = c.createBiquadFilter(), a = c.createGain(), n = c.currentTime; s.buffer = AU.nb; l.type = 'bandpass'; l.frequency.value = f; l.Q.value = q; a.gain.setValueAtTime(v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(l).connect(a).connect(AU.g); s.start(n, Math.random() * 2, t + .05); };
 AU.step = (wet, run) => { AU.puff(wet ? 1500 : 420, wet ? .16 : .1, (wet ? .2 : .26) * (run ? 1.4 : 1), .8); AU.puff(120, .09, .4, 1); };
